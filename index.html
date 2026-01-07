@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetaExegete v2.1 | Print & PDF Ready</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #2c3e50;
+            --accent-color: #2980b9;
+            --accent-hover: #1abc9c;
+            --card-bg: #ffffff;
+            --scholar-bg: #e8f6f3;
+            --border-radius: 8px;
+            --font-main: 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- Header & Controls --- */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #2c3e50, #2980b9);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-control {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 20px;
+            transition: all 0.3s;
+            font-family: var(--font-main);
+        }
+
+        .btn-control:hover, .btn-control.active {
+            background: white;
+            color: var(--accent-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Print Button Specifics */
+        .btn-print {
+            background: #e67e22; 
+            border: none;
+        }
+        .btn-print:hover { background: #d35400; color: white; }
+
+        h1 { margin: 0; font-weight: 300; letter-spacing: 2px; }
+        h2 { font-size: 1.2rem; opacity: 0.9; font-weight: 400; margin-top: 5px; }
+        .meta-tag { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.7; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* --- Input Section --- */
+        .input-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            font-family: var(--font-main);
+        }
+        input[type="text"]:focus { border-color: var(--accent-color); outline: none; }
+
+        /* --- Step Cards --- */
+        .step-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--accent-color);
+            transition: transform 0.2s;
+            page-break-inside: avoid; /* Keeps cards intact when printing */
+        }
+        .step-card:hover { transform: translateY(-2px); }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .step-title { font-size: 1.3rem; font-weight: 600; color: var(--accent-color); }
+        .step-number { font-weight: 700; color: #bdc3c7; font-size: 2rem; }
+
+        .step-content {
+            margin-top: 20px;
+            display: none; 
+            animation: fadeIn 0.5s;
+        }
+        .active .step-content { display: block; }
+        
+        .questions-list { list-style: none; padding: 0; }
+        .questions-list li {
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-left: 3px solid #ddd;
+            font-style: italic;
+        }
+
+        .scholar-insight {
+            background-color: var(--scholar-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            border: 1px solid #d1f2eb;
+            -webkit-print-color-adjust: exact; /* Force background color print */
+            print-color-adjust: exact;
+        }
+
+        .scholar-name { font-weight: 700; color: #16a085; display: block; margin-bottom: 5px; }
+        
+        .btn-toggle {
+            background: none; border: none; color: var(--accent-color);
+            font-weight: bold; cursor: pointer; font-size: 1rem;
+        }
+        .active .btn-toggle::after { content: " ▲"; }
+        .btn-toggle::after { content: " ▼"; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        footer { text-align: center; margin-top: 50px; color: #95a5a6; font-size: 0.9rem; }
+
+        /* --- PRINT / PDF MODE --- */
+        @media print {
+            body { background-color: white; padding: 0; color: black; }
+            header { background: none; color: black; box-shadow: none; padding: 20px 0; text-align: left; border-bottom: 2px solid #2c3e50; }
+            h1 { color: #2c3e50; font-size: 24pt; }
+            .meta-tag, .controls, footer, .btn-toggle { display: none !important; }
+            
+            .container { max-width: 100%; margin: 0; }
+            .input-section { box-shadow: none; border: 1px solid #ddd; margin-bottom: 20px; }
+            
+            .step-card {
+                box-shadow: none;
+                border: 1px solid #eee;
+                border-left: 5px solid #2c3e50;
+                margin-bottom: 15px;
+                break-inside: avoid;
+            }
+
+            /* FORCE EXPAND ALL CONTENT FOR PRINTING */
+            .step-content { display: block !important; opacity: 1 !important; }
+            
+            .questions-list li { background: white; border: 1px solid #eee; }
+            .scholar-insight { background-color: #f0f0f0 !important; border: 1px solid #ccc; }
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="controls">
+        <button class="btn-control active" onclick="setLang('en')">EN</button>
+        <button class="btn-control" onclick="setLang('ko')">한국어</button>
+        <button class="btn-control btn-print" onclick="window.print()">🖨️ PDF / Print</button>
+    </div>
+    <div class="meta-tag" id="headerTag">MetaUniversity Toolkit</div>
+    <h1 id="headerTitle">MetaExegete v2.1</h1>
+    <h2 id="headerSubtitle">Topological Analysis & Formation Engine</h2>
+</header>
+
+<div class="container">
+
+    <div class="input-section">
+        <label for="passageInput"><strong id="inputLabel">Step 0: Locate Your Text</strong></label>
+        <input type="text" id="passageInput" placeholder="e.g., Genesis 3:1-7, Romans 8:1-11...">
+        <p id="inputDesc" style="font-size: 0.9rem; color: #7f8c8d;">Enter the text you are analyzing to anchor your session.</p>
+    </div>
+
+    <div id="engineCore">
+        </div>
+
+    <footer>
+        <p id="footerText">System Architecture: 7×5D Reasoning Engine | Justice-Forward Design</p>
+    </footer>
+
+</div>
+
+<script>
+    // State management
+    let currentLang = 'en';
+
+    // UI Translation Data
+    const uiData = {
+        en: {
+            tag: "MetaUniversity Toolkit",
+            title: "MetaExegete v2.1",
+            subtitle: "Topological Analysis & Formation Engine",
+            label: "Step 0: Locate Your Text",
+            placeholder: "Type your passage here (e.g., Psalm 23)...",
+            desc: "This text will appear on your PDF printout.",
+            scholarHeader: "The Academic Council",
+            explore: "Explore",
+            footer: "System Architecture: 7×5D Reasoning Engine | Justice-Forward Design"
+        },
+        ko: {
+            tag: "메타유니버시티 툴킷",
+            title: "메타 주해(MetaExegete) v2.1",
+            subtitle: "위상학적 분석 및 영성 형성 엔진",
+            label: "0단계: 본문 설정",
+            placeholder: "연구할 본문을 입력하세요 (예: 시편 23편)...",
+            desc: "입력한 내용은 PDF 출력물에 포함됩니다.",
+            scholarHeader: "학문적 자문 위원회 (The Academic Council)",
+            explore: "탐구하기",
+            footer: "시스템 아키텍처: 7×5D 추론 엔진 | 정의 지향적 설계"
+        }
+    };
+
+    // The Council of 20: Bilingual Data Structure
+    const stepsData = [
+        {
+            id: 1,
+            title: { en: "Historical-Cultural Context", ko: "역사적-문화적 배경" },
+            questions: {
+                en: ["How do the social, political, or religious conditions of the time shape the message?", "How would the original audience have understood its references?"],
+                ko: ["당시의 사회, 정치, 종교적 상황이 메시지에 어떤 영향을 미치는가?", "원 독자들은 이 내용을 어떻게 이해했겠는가?"]
+            },
+            scholars: [
+                { name: "N.T. Wright", meta: { en: "New Testament", ko: "신약학" }, quote: { en: "History is not the enemy of theology; it is its ground.", ko: "역사는 신학의 적이 아니라 토대입니다." } },
+                { name: "John Walton", meta: { en: "Ancient Near East", ko: "고대 근동" }, quote: { en: "The Bible was written *for* us, but not *to* us.", ko: "성경은 우리를 *위해* 기록되었지만, 우리에게 *직접* 쓰인 것은 아닙니다." } }
+            ]
+        },
+        {
+            id: 2,
+            title: { en: "Exegesis vs. Eisegesis", ko: "주해 vs. 자의적 해석" },
+            questions: {
+                en: ["What is the author explicitly stating?", "How do we avoid imposing modern ideas?"],
+                ko: ["저자가 명시적으로 말하는 것은 무엇인가?", "현대적 사상을 주입하지 않으려면 어떻게 해야 하는가?"]
+            },
+            scholars: [
+                { name: "Gordon Fee", meta: { en: "Exegesis", ko: "주해 방법론" }, quote: { en: "The aim is the 'plain meaning of the text.'", ko: "목표는 '텍스트의 분명한 의미'를 찾는 것입니다." } }
+            ]
+        },
+        {
+            id: 3,
+            title: { en: "Literary Context & Structure", ko: "문학적 문맥 및 구조" },
+            questions: {
+                en: ["How does this passage fit within its book?", "What themes come before and after?"],
+                ko: ["이 본문은 책 전체에서 어떤 위치인가?", "전후 문맥이 의미에 어떤 영향을 주는가?"]
+            },
+            scholars: [
+                { name: "Brevard Childs", meta: { en: "Canonical Criticism", ko: "정경 비평" }, quote: { en: "Meaning resides in the final canonical form.", ko: "의미는 최종적인 정경 형태 안에 거주합니다." } }
+            ]
+        },
+        {
+            id: 4,
+            title: { en: "Genre & Form", ko: "장르 및 양식" },
+            questions: {
+                en: ["What is the genre and how does it influence interpretation?", "Literal, symbolic, or in between?"],
+                ko: ["장르는 무엇이며 해석에 어떤 영향을 주는가?", "문자적인가, 상징적인가?"]
+            },
+            scholars: [
+                { name: "Robert Alter", meta: { en: "Narrative Art", ko: "내러티브 기법" }, quote: { en: "Attend to the artistry: repetition and dialogue.", ko: "반복과 대화 같은 텍스트의 예술성에 주목하십시오." } }
+            ]
+        },
+        {
+            id: 5,
+            title: { en: "Descriptive vs. Prescriptive", ko: "서술적 vs. 규범적" },
+            questions: {
+                en: ["Is it describing an event or giving a command?"],
+                ko: ["사건을 묘사하는가, 아니면 명령을 내리는가?"]
+            },
+            scholars: [
+                { name: "F.F. Bruce", meta: { en: "Commentary", ko: "성경 주석" }, quote: { en: "Distinguish cultural scaffolding from theological principle.", ko: "문화적 배경과 신학적 원리를 구별하십시오." } }
+            ]
+        },
+        {
+            id: 9,
+            title: { en: "Word Studies", ko: "단어 연구" },
+            questions: {
+                en: ["Which words are central? What do they mean in context?"],
+                ko: ["어떤 단어가 핵심인가? 문맥 안에서 그 의미는 무엇인가?"]
+            },
+            scholars: [
+                { name: "James Barr", meta: { en: "Semantics", ko: "의미론" }, quote: { en: "Context determines meaning, not etymology.", ko: "어원이나 유래가 아니라, 문맥이 의미를 결정합니다." } }
+            ]
+        },
+        {
+            id: 10,
+            title: { en: "Translation Variations", ko: "번역 비교" },
+            questions: {
+                en: ["How do variations illuminate the meaning?"],
+                ko: ["번역의 차이가 본문의 의미를 어떻게 밝혀주는가?"]
+            },
+            scholars: [
+                { name: "Bruce Metzger", meta: { en: "Textual Criticism", ko: "본문 비평" }, quote: { en: "The 'harder reading' is often preferred.", ko: "이해하기 '더 어려운 독법'이 원문일 가능성이 높습니다." } }
+            ]
+        },
+        {
+            id: 12,
+            title: { en: "The Spirit's Guidance", ko: "성령의 인도하심" },
+            questions: {
+                en: ["How do we invite the Spirit to guide us?"],
+                ko: ["어떻게 성령님의 인도를 구할 것인가?"]
+            },
+            scholars: [
+                { name: "Kevin Vanhoozer", meta: { en: "Theodrama", ko: "신학적 드라마" }, quote: { en: "The Spirit uses the text to master us.", ko: "성령께서는 텍스트를 사용해 우리를 주관하십니다." } }
+            ]
+        },
+        {
+            id: 16,
+            title: { en: "Timeless Principles", ko: "시대를 초월한 원리" },
+            questions: {
+                en: ["What truth transcends the original context?"],
+                ko: ["원래의 맥락을 넘어선 영원한 진리는 무엇인가?"]
+            },
+            scholars: [
+                { name: "Walter Brueggemann", meta: { en: "Prophetic Imagination", ko: "예언자적 상상력" }, quote: { en: "The text imagines a world other than the empire's.", ko: "성경은 제국과는 다른 세상을 상상합니다." } }
+            ]
+        },
+        {
+            id: 17,
+            title: { en: "Application & Praxis", ko: "적용 및 실천" },
+            questions: {
+                en: ["How do we move to application and life integration?"],
+                ko: ["어떻게 해석을 삶의 적용으로 통합할 것인가?"]
+            },
+            scholars: [
+                { name: "Gustavo Gutiérrez", meta: { en: "Liberation Theology", ko: "해방 신학" }, quote: { en: "The first step is praxis—walking with the poor.", ko: "첫 번째 단계는 가난한 이들과 함께 걷는 실천입니다." } },
+                { name: "James Cone", meta: { en: "Black Theology", ko: "흑인 신학" }, quote: { en: "Exegesis must lead to justice.", ko: "주해는 반드시 정의로 이어져야 합니다." } }
+            ]
+        }
+    ];
+
+    function setLang(lang) {
+        currentLang = lang;
+        
+        // Update Buttons
+        document.querySelectorAll('.btn-control').forEach(btn => {
+            if(!btn.classList.contains('btn-print')) btn.classList.remove('active');
+        });
+        document.querySelector(`.btn-control[onclick="setLang('${lang}')"]`).classList.add('active');
+
+        // Update Static UI
+        document.getElementById('headerTag').textContent = uiData[lang].tag;
+        document.getElementById('headerTitle').textContent = uiData[lang].title;
+        document.getElementById('headerSubtitle').textContent = uiData[lang].subtitle;
+        document.getElementById('inputLabel').textContent = uiData[lang].label;
+        document.getElementById('passageInput').placeholder = uiData[lang].placeholder;
+        document.getElementById('inputDesc').textContent = uiData[lang].desc;
+        document.getElementById('footerText').textContent = uiData[lang].footer;
+
+        // Re-render Steps
+        renderSteps();
+    }
+
+    function renderSteps() {
+        const engineCore = document.getElementById('engineCore');
+        engineCore.innerHTML = ''; 
+
+        stepsData.forEach((step, index) => {
+            const card = document.createElement('div');
+            card.className = 'step-card';
+            
+            const header = document.createElement('div');
+            header.className = 'step-header';
+            header.onclick = () => { card.classList.toggle('active'); };
+            
+            header.innerHTML = `
+                <div>
+                    <div class="step-title">${step.title[currentLang]}</div>
+                    <button class="btn-toggle">${uiData[currentLang].explore}</button>
+                </div>
+                <div class="step-number">${step.id}</div>
+            `;
+
+            const content = document.createElement('div');
+            content.className = 'step-content';
+
+            const qList = document.createElement('ul');
+            qList.className = 'questions-list';
+            step.questions[currentLang].forEach(q => {
+                const li = document.createElement('li');
+                li.textContent = q;
+                qList.appendChild(li);
+            });
+
+            const scholarDiv = document.createElement('div');
+            scholarDiv.className = 'scholar-insight';
+            scholarDiv.innerHTML = `<div style="margin-bottom:10px; text-transform:uppercase; font-size:0.75rem; letter-spacing:1px; color:#7f8c8d;">${uiData[currentLang].scholarHeader}</div>`;
+            
+            step.scholars.forEach(s => {
+                const sBlock = document.createElement('div');
+                sBlock.style.marginBottom = "10px";
+                sBlock.innerHTML = `
+                    <span class="scholar-name">${s.name} <span style="font-weight:400; color:#95a5a6;">| ${s.meta[currentLang]}</span></span>
+                    <span style="font-style: italic; color: #34495e; display:block;">"${s.quote[currentLang]}"</span>
+                `;
+                scholarDiv.appendChild(sBlock);
+            });
+
+            content.appendChild(qList);
+            content.appendChild(scholarDiv);
+            card.appendChild(header);
+            card.appendChild(content);
+            engineCore.appendChild(card);
+        });
+    }
+
+    // Initialize
+    renderSteps();
+
+</script>
+
+</body>
+</html>
